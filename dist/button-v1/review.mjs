@@ -1,3 +1,4 @@
+import modelInfo from './model-info.mjs';
 import * as THREE from 'three';
 import {OrbitControls} from '../hilal/vendor/OrbitControls.js';
 const $=id=>document.getElementById(id),fmt=(v,d=1)=>Number(v).toLocaleString('ru-RU',{maximumFractionDigits:d});
@@ -13,7 +14,13 @@ export function parseBinarySTL(buffer){
  for(let i=0;i<count;i++)for(let k=0;k<9;k++){const v=view.getFloat32(84+50*i+12+4*k,true);if(!Number.isFinite(v))throw Error('STL содержит некорректные координаты.');positions[i*9+k]=v;}
  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.computeVertexNormals();geometry.computeBoundingBox();return geometry;
 }
-async function readJSON(file){const r=await fetch(file,{cache:'no-store'});if(!r.ok)throw Error(file+' недоступен');return r.json();}
+function readJSON(file) { return modelInfo[file]; }
+async function readBinary(file) {
+ const {default: encoded} = await import(new URL(file + '.mjs', import.meta.url).href);
+ const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+ const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+ return new Response(stream).arrayBuffer();
+}
 async function metrics(){
  $('refreshMetrics').disabled=true;
  try{const q=await readJSON('final-metrics.json'),metric=q.quality||q,percent=(key,id)=>$(id).textContent=Number.isFinite(metric[key])?fmt(metric[key]*100,2)+'%':'—';percent('iou','metricIou');percent('missingTargetFraction','metricMissing');percent('lightWeightedExtraShadow','metricExtra');$('metricSamples').textContent=Number.isFinite(q.samples)?fmt(q.samples,0):'—';$('metricsStatus').textContent='Загружены финальные результаты расчёта';$('metricScope').textContent=q.region||metric.region||'Область оценки не указана в файле результатов.';const a=q.assumptions||{};if(a.photometry)$('metricScope').textContent+=' '+a.photometry;if(a.physicalValidation===false)$('metricScope').textContent+=' Физическое испытание ещё не проведено.';
@@ -38,7 +45,7 @@ async function init(){
   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(34,1,.1,2500);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=100;controls.maxDistance=2400;controls.maxPolarAngle=Math.PI;controls.enablePan=true;scene.add(new THREE.HemisphereLight(0xfff7e7,0x727268,2.7));const a=new THREE.DirectionalLight(0xfff4dd,3.6);a.position.set(130,180,280);scene.add(a);const b=new THREE.DirectionalLight(0xffffff,1.3);b.position.set(-150,40,180);scene.add(b);group=new THREE.Group();scene.add(group);setCamera();new ResizeObserver(resize).observe(host);new ResizeObserver(resize).observe($('shadowViewer'));resize();
   const entries=[...assembly.parts.map(p=>({...p,bought:false})),...assembly.hardware.map(p=>({...p,bought:true}))],links=$('partLinks');links.replaceChildren();
   for(const p of assembly.parts){const a=document.createElement('a');a.href='print/'+encodeURIComponent(p.name)+'.stl';a.download=p.name+'.stl';const title=document.createElement('b'),ext=document.createElement('span');title.textContent=labels[p.name]||p.name;ext.textContent='STL ↗';a.append(title,ext);links.append(a);}
-  let done=0;await Promise.all(entries.map(async entry=>{const r=await fetch(entry.file+'?v=5',{cache:'no-store'});if(!r.ok)throw Error('Не удалось загрузить '+entry.name);const geometry=parseBinarySTL(await r.arrayBuffer()),sleeve=entry.role==='optical-sleeve'||entry.name==='optical-sleeve',gold=entry.name.includes('brass'),color=gold?new THREE.Color(0xb48b43):entry.name.includes('cartridge')?new THREE.Color(0x252721):entry.bought?(entry.color?new THREE.Color(...entry.color):new THREE.Color(0x555950)):new THREE.Color(0xe8dfcb),material=new THREE.MeshStandardMaterial({color:sleeve?0xdfe9e8:color,roughness:gold?.37:.72,metalness:gold?.6:entry.bought?.25:0,transparent:sleeve,opacity:sleeve?.15:1,depthWrite:!sleeve,side:sleeve?THREE.DoubleSide:THREE.FrontSide}),mesh=new THREE.Mesh(geometry,material);mesh.name=entry.name;mesh.userData.role=entry.role||'printable';group.add(mesh);loaded.push({mesh,name:entry.name,bought:entry.bought});$('loadStatus').textContent='Загружено деталей: '+(++done)+' / '+entries.length;
+  let done=0;await Promise.all(entries.map(async entry=>{const geometry=parseBinarySTL(await readBinary(entry.file)),sleeve=entry.role==='optical-sleeve'||entry.name==='optical-sleeve',gold=entry.name.includes('brass'),color=gold?new THREE.Color(0xb48b43):entry.name.includes('cartridge')?new THREE.Color(0x252721):entry.bought?(entry.color?new THREE.Color(...entry.color):new THREE.Color(0x555950)):new THREE.Color(0xe8dfcb),material=new THREE.MeshStandardMaterial({color:sleeve?0xdfe9e8:color,roughness:gold?.37:.72,metalness:gold?.6:entry.bought?.25:0,transparent:sleeve,opacity:sleeve?.15:1,depthWrite:!sleeve,side:sleeve?THREE.DoubleSide:THREE.FrontSide}),mesh=new THREE.Mesh(geometry,material);mesh.name=entry.name;mesh.userData.role=entry.role||'printable';group.add(mesh);loaded.push({mesh,name:entry.name,bought:entry.bought});$('loadStatus').textContent='Загружено деталей: '+(++done)+' / '+entries.length;
    // assembly/*.stl already contains assembly coordinates. printToAssembly is
    // provenance for print/*.stl and must NOT be applied a second time here.
   }));
@@ -58,9 +65,8 @@ void metrics();void init();
 // Orbit changes the observer only; light, wall and STL remain fixed together.
 async function loadWall(){
  try{
-  const stem=$('sourceSize').value;const meta=await readJSON(stem+'.json'),r=await fetch(stem+'-irradiance.f32',{cache:'no-store'});
-  if(!r.ok)throw Error('Карта освещения недоступна');
-  const values=new Float32Array(await r.arrayBuffer());
+  const stem=$('sourceSize').value;const meta=await readJSON(stem+'.json');
+  const values=new Float32Array(await readBinary(stem+'-irradiance.f32'));
   if(values.length!==meta.n*meta.n)throw Error('Размер карты не совпадает с расчётом');
   const canvas=document.createElement('canvas');canvas.width=canvas.height=meta.n;
   const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(meta.n,meta.n);
