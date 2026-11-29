@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hilal · Зеркальная оптика</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../hilal/vendor/three.module.js"}}</script>
+</head>
+<body>
+  <header><a class="brand" href="../index.html">HILAL <b>/</b> SHADOWFORGE</a><a href="../index.html#tube">Все лампы с трубой</a></header>
+  <main>
+    <div class="heading"><div><h1>Зеркальная Hilal</h1><p>LED светит от стены в зеркало под лицевой крышкой. Отражённые лучи проходят через фигурную вставку и рисуют силуэт вокруг лампы.</p></div><a class="download" href="./kit.zip" download>Скачать детали · ZIP ↓</a></div>
+    <section class="lab">
+      <div class="view">
+        <div class="tools" aria-label="Ракурс"><button type="button" data-view="front" aria-pressed="true">Спереди</button><button type="button" data-view="angle" aria-pressed="false" disabled>Под углом</button><button type="button" data-view="inside" aria-pressed="false" disabled>Внутри</button></div>
+        <div id="stage"><canvas id="wall" aria-label="Карта расчётного освещения стены"></canvas><canvas id="orbit" aria-label="Модель лампы с расчётной тенью, вращается перетаскиванием" hidden></canvas><span id="status" role="status">Загрузка расчёта…</span></div>
+        <div class="foot"><span id="interaction">Проекция на стену</span><span id="extent"></span></div>
+      </div>
+      <aside>
+        <fieldset disabled id="controls"><legend>Оптика и питание</legend>
+          <label for="mirror">Зеркало</label><select id="mirror"></select>
+          <label for="led">Источник света</label><select id="led"></select><small id="profile"></small>
+          <div class="range-label"><label for="power">Мощность LED</label><output for="power" id="watts"></output></div>
+          <input id="power" type="range" min="0" step="0.01" aria-describedby="pnote">
+          <div class="ends"><span>0 Вт</span><span id="pmax"></span></div>
+          <small id="pnote">Ползунок моделирует мощность на светодиоде. Для физической регулировки нужен диммируемый драйвер.</small>
+        </fieldset>
+        <dl>
+          <div><dt>Поток LED</dt><dd id="flux">—</dd></div>
+          <div><dt>Поток на участке стены</dt><dd id="caught">—</dd></div>
+          <div><dt>Пик на стене от лампы</dt><dd id="peak">—</dd></div>
+          <div id="coverage-row" hidden><dt>Охват силуэта зеркалом</dt><dd id="coverage">—</dd></div>
+        </dl>
+        <p class="note">Расчётные значения. Экспозиция и фон 0,3 лк одинаковы для всех вариантов.</p>
+        <p class="note" id="source-notes"></p><a class="spec" id="datasheet" hidden>Паспорт LED ↗</a>
+      </aside>
+    </section>
+    <details><summary>Как читать симуляцию</summary><div class="description">
+      <p>Расчёт прослеживает свет от излучающей площадки через зеркало, детали лампы и прозрачную акриловую трубу до стены. Корпус подсвечен отдельно, чтобы можно было осмотреть сборку при любой мощности. В режиме «Внутри» виден разрез, а освещение стены соответствует собранной лампе.</p>
+      <p>Мощность меняет световой поток пропорционально принятой для профиля отдаче в лм/Вт. Размер площадки и угол задают форму полутени и распределение света. Показания в люксах относятся к выбранному участку стены. Яркость экрана зависит от дисплея.</p>
+      <p id="trace-info"></p>
+      <figure style="margin:1rem 0"><img src="mirror-comparison.jpg" loading="lazy" style="width:100%;height:auto" alt="Тень мечети с крупными концентрическими кольцами слева и ровным световым полем справа"><figcaption>Слева зеркало с крупными гранями, справа поверхность из комплекта STL. В обоих расчётах SST-20 работает на 0,7 Вт при одной экспозиции.</figcaption></figure>
+      <p>Профиль STL разбит на 192 пояса и 512 секторов. Модель учитывает зеркальное отражение на каждой грани, перекрытие деталей, преломление и потери на обеих поверхностях акрила Ø120/116 мм. Угловое распределение LED приближено по паспортному углу. Ступени слоёв печати, складки покрытия и повторные отражения в комнате в расчёт не входят.</p>
+      <p>Охват показывает, какую долю площади заданного силуэта зеркало может осветить до затенения корпусом и вставкой. Оценка относится к участку от 76 до 310 мм от центра лампы.</p>
+      <p>Для зеркальной поверхности нужна отражающая отделка на стороне, обращённой к LED. Модель предполагает гладкое покрытие и чистый акрил. Вторичные блики и рассеяние на царапинах требуют проверки на образце.</p>
+    </div></details>
+  </main>
+  <script type="module" src="./viewer.js"></script>
+</body></html>

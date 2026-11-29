@@ -1,0 +1,12 @@
+[
+  {
+    "diameter": 1,
+    "iou": 0.886,
+    "coverage": 0.971
+  },
+  {
+    "diameter": 3,
+    "iou": 0.896,
+    "coverage": 0.936
+  }
+]

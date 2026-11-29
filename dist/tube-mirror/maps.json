@@ -1,0 +1,153 @@
+{
+  "n": 448,
+  "span": 750.0,
+  "cx": 0,
+  "cy": 30.0,
+  "profiles": [
+    {
+      "id": "compact",
+      "name": "Luminus SST-20 · 3500 K",
+      "size": 1.414,
+      "angle": 120,
+      "lmPerW": 116,
+      "maxW": 0.95,
+      "defaultW": 0.7,
+      "source": "https://download.luminus.com/datasheets/Luminus_SST-20-WxH_Datasheet.pdf",
+      "notes": "Площадь 2 мм² представлена квадратом. Поток оценён по бину J4. Для прежней цепи USB с резистором рабочая точка около 0,7 Вт на LED."
+    },
+    {
+      "id": "narrow",
+      "name": "Kingbright WP7113VW1C · 5 мм",
+      "size": 1.0,
+      "angle": 20,
+      "lmPerW": 20.6,
+      "maxW": 0.066,
+      "defaultW": 0.066,
+      "source": "https://www.kingbrightusa.com/images/catalog/SPEC/WP7113VW1C.pdf",
+      "notes": "Белый LED с линзой. Эффективный диск Ø1 мм принят условно. Поток оценён по осевой силе света и углу. Для монтажа нужен свой держатель и ограничитель тока."
+    },
+    {
+      "id": "cob",
+      "name": "Cree CXA1304 · 3500 K",
+      "size": 6.0,
+      "angle": 115,
+      "lmPerW": 91.7,
+      "maxW": 3.6,
+      "defaultW": 0.7,
+      "source": "https://downloads.cree-led.com/files/ds/x/XLamp-CXA1304.pdf",
+      "notes": "Светящаяся поверхность Ø6 мм. Вариант 9 В, бин A2. Для сборки нужны отдельный драйвер, держатель и проверенный теплоотвод."
+    }
+  ],
+  "mirrors": [
+    {
+      "id": "curve",
+      "name": "Выпуклое зеркало"
+    },
+    {
+      "id": "facets",
+      "name": "Выпуклое по граням STL"
+    },
+    {
+      "id": "flat",
+      "name": "Плоское зеркало"
+    }
+  ],
+  "maps": {
+    "curve-compact": {
+      "file": "curve-compact.png",
+      "scale": 2.467044864881929,
+      "peak": 2.467044864881929,
+      "lmFraction": 0.10516409818951936,
+      "fieldRadius": 481,
+      "iouIlluminated": 0.988,
+      "targetCoverage": 1.0
+    },
+    "curve-narrow": {
+      "file": "curve-narrow.png",
+      "scale": 44.5650051511753,
+      "peak": 44.5650051511753,
+      "lmFraction": 0.14336886441469368,
+      "fieldRadius": 481,
+      "iouIlluminated": 0.993,
+      "targetCoverage": 1.0
+    },
+    "curve-cob": {
+      "file": "curve-cob.png",
+      "scale": 2.6078295926874735,
+      "peak": 2.6078295926874735,
+      "lmFraction": 0.10996725664980891,
+      "fieldRadius": 481,
+      "iouIlluminated": 0.969,
+      "targetCoverage": 1.0
+    },
+    "flat-compact": {
+      "file": "flat-compact.png",
+      "scale": 13.425167809663593,
+      "peak": 13.425167809663593,
+      "lmFraction": 0.028041181897239288,
+      "fieldRadius": 91,
+      "iouIlluminated": 0.6,
+      "targetCoverage": 0.106
+    },
+    "flat-narrow": {
+      "file": "flat-narrow.png",
+      "scale": 132.6771470827725,
+      "peak": 132.6771470827725,
+      "lmFraction": 0.011273405161949312,
+      "fieldRadius": 91,
+      "iouIlluminated": 0.608,
+      "targetCoverage": 0.104
+    },
+    "flat-cob": {
+      "file": "flat-cob.png",
+      "scale": 14.147306517378055,
+      "peak": 14.147306517378055,
+      "lmFraction": 0.029034923965857218,
+      "fieldRadius": 91,
+      "iouIlluminated": 0.57,
+      "targetCoverage": 0.121
+    },
+    "facets-compact": {
+      "file": "facets-compact.png",
+      "scale": 2.46645412338176,
+      "peak": 2.46645412338176,
+      "lmFraction": 0.10513189739321767,
+      "rays": 8388608
+    },
+    "facets-narrow": {
+      "file": "facets-narrow.png",
+      "scale": 43.92828621317488,
+      "peak": 43.92828621317488,
+      "lmFraction": 0.14335092067469613,
+      "rays": 8388608
+    },
+    "facets-cob": {
+      "file": "facets-cob.png",
+      "scale": 2.619672635753224,
+      "peak": 2.619672635753224,
+      "lmFraction": 0.1098702740582065,
+      "rays": 8388608
+    }
+  },
+  "samples": 16,
+  "reflectance": 0.88,
+  "opaque": [
+    "board-links.stl",
+    "board.stl",
+    "cable.stl",
+    "front-brass-rim.stl",
+    "front-carrier.stl",
+    "front-cover-ivory.stl",
+    "led-board-rear.stl",
+    "led-wires.stl",
+    "light-baffle.stl",
+    "optical-insert.stl",
+    "plate-rear.stl",
+    "resistor-leads-rear.stl",
+    "resistor-rear.stl",
+    "service-panel.stl",
+    "usb-0.stl",
+    "usb-1.stl",
+    "wall-carrier.stl"
+  ]
+}

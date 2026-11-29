@@ -1,0 +1,23 @@
+{
+  "parts": [
+    "wall-base",
+    "crescent-insert",
+    "mirror-cap",
+    "mirror",
+    "led-envelope"
+  ],
+  "printed": [
+    "wall-base",
+    "crescent-insert",
+    "mirror-cap"
+  ],
+  "source": [
+    0,
+    0,
+    40.0
+  ],
+  "mirrorZ": 46.0,
+  "mirrorRadius": 35.0,
+  "virtualZ": 52.0,
+  "physicalValidation": false
+}

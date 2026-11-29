@@ -1,0 +1,26 @@
+{
+  "curve-compact": {
+    "forwardFraction": 0.10518105453790846,
+    "relativeDifference": 0.00016
+  },
+  "curve-narrow": {
+    "forwardFraction": 0.14338456020633777,
+    "relativeDifference": 0.00011
+  },
+  "curve-cob": {
+    "forwardFraction": 0.10991094674100947,
+    "relativeDifference": 0.00051
+  },
+  "flat-compact": {
+    "forwardFraction": 0.028028645113668618,
+    "relativeDifference": 0.00045
+  },
+  "flat-narrow": {
+    "forwardFraction": 0.011477402359544642,
+    "relativeDifference": 0.01777
+  },
+  "flat-cob": {
+    "forwardFraction": 0.029102924812626295,
+    "relativeDifference": 0.00234
+  }
+}

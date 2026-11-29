@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="115mm" height="85mm" viewBox="0 0 115 85"><title>Hilal USB · шаблон 1:1</title>
+<rect width="115" height="85" fill="white"/><g font-family="sans-serif" fill="#111" font-size="3.4"><text x="6" y="8">Hilal USB · сверление · печать 100%</text><text x="6" y="17">Алюминий 32 × 32 × 2</text><text x="56" y="17">Плата 42 × 20 × 1,6</text></g>
+<g fill="none" stroke="black" stroke-width=".20"><rect x="6" y="21" width="32" height="32"/><circle cx="35" cy="24" r="1.1"/><circle cx="9" cy="50" r="1.1"/><circle cx="9.6" cy="37" r="1.35"/><circle cx="34.4" cy="37" r="1.35"/><circle cx="22" cy="37" r="10" stroke-dasharray="1 1"/>
+<rect x="56" y="21" width="42" height="20"/><circle cx="60" cy="37" r="1.15"/><circle cx="94" cy="25" r="1.15"/><circle cx="61.76" cy="31" r=".55"/><circle cx="92.24" cy="31" r=".55"/>
+<path d="M6 71v3m0-1.5h20m0-1.5v3"/></g><g font-family="sans-serif" fill="#111" font-size="2.9"><text x="6" y="59">Углы Ø2,2 · провода Ø2,7</text><text x="56" y="48">Крепёж Ø2,3 · выводы Ø1,1</text><text x="6" y="80">Контроль 20 мм</text></g></svg>
