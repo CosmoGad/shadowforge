@@ -1,0 +1,50 @@
+[
+  {
+    "id": "hilal",
+    "title": "Мечеть в полумесяце",
+    "prefix": "",
+    "centerY": 130,
+    "width": 57,
+    "height": 61
+  },
+  {
+    "id": "crescent-star",
+    "title": "Полумесяц и звезда",
+    "prefix": "crescent-star-",
+    "centerY": 127,
+    "width": 55,
+    "height": 57
+  },
+  {
+    "id": "mosque",
+    "title": "Мечеть с двумя минаретами",
+    "prefix": "mosque-",
+    "centerY": 82,
+    "width": 56,
+    "height": 40
+  },
+  {
+    "id": "fanous",
+    "title": "Фанус — фонарь Рамадана",
+    "prefix": "fanous-",
+    "centerY": 54,
+    "width": 36,
+    "height": 56
+  },
+  {
+    "id": "rosette",
+    "title": "Восьмилучевая розетка",
+    "prefix": "rosette-",
+    "centerY": 0,
+    "width": 75,
+    "height": 75
+  },
+  {
+    "id": "mihrab",
+    "title": "Арка и сад",
+    "prefix": "mihrab-",
+    "centerY": 99,
+    "width": 47,
+    "height": 54
+  }
+]

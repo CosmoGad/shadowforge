@@ -10,7 +10,8 @@ groups=[
 ('Hilal Open V3','Светодиод на плате, алюминиевый теплоотвод и съёмная лицевая крышка. Сборка с пайкой.','open-v3/head-cover-face.png',[('Открыть V3','open-v3/review.html'),('Комплект STL','open-v3/hilal-open-v3-test.zip')]),
 ('Hilal Open V2','Предыдущая открытая конструкция с центральной стойкой.','open-v2/render/mechanical-assembled.png',[('Открыть V2','open-v2/review.html'),('Комплект STL','open-v2/hilal-open-v2-prototype.zip')]),
 ('Hilal Budget','Бюджетная версия со сменным картриджем и колпачком на защёлке.','budget/render/mechanical-assembled.png',[('Открыть Budget','budget/review.html'),('Комплект STL','budget/hilal-budget-prototype.zip')])]),
-('tube','С большой трубой',[
+('tube','С акриловым корпусом',[
+('Hilal USB · квадрат','Крышка цвета слоновой кости с золотистыми вставками, рисунок 57 × 61 см и центральный выход кабеля.','tube-usb-square/preview.jpg',[('3D и тень','tube-usb-square/index.html'),('Комплект STL','tube-usb-square/hilal-usb-square.zip')]),
 ('Hilal USB · зеркало','Светодиод у стены и сменное зеркало под крышкой. Сравните мощность, резкость силуэта и освещённость.','tube-mirror/projection.jpg',[('Симуляция и 3D','tube-mirror/index.html'),('Прототип · STL','tube-mirror/kit.zip')]),
 ('Hilal USB','Питание 5 В от USB-адаптера. Кабель выходит вниз у стены. Передняя крышка снимается отдельно.','tube-usb/inside.jpg',[('Открыть USB-версию','tube-usb/index.html'),('Комплект STL','tube-usb/hilal-tube-usb.zip')]),
 ('Hilal с акриловой трубой','Круглый медальон и батарейный модуль с наружной прозрачной гильзой.','hilal/render/mechanical-assembled.png',[('Открыть модель','hilal/review.html'),('Комплект STL','hilal/hilal-kit.zip')])]),

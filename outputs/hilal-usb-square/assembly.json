@@ -1,0 +1,28 @@
+{
+  "files": [
+    "wall-base",
+    "front-square",
+    "led-deck",
+    "optical-insert",
+    "service-panel",
+    "square-cover",
+    "gold-frame",
+    "gold-star",
+    "gold-diamond--18--18",
+    "gold-diamond--18-18",
+    "gold-diamond-18--18",
+    "gold-diamond-18-18",
+    "led-board",
+    "plate",
+    "board",
+    "resistor",
+    "resistor-leads",
+    "board-links",
+    "acrylic",
+    "cable",
+    "usb-0",
+    "wire-0",
+    "usb-1",
+    "wire-1"
+  ]
+}

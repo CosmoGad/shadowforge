@@ -1,0 +1,92 @@
+[
+  {
+    "id": "crescent-star",
+    "title": "Полумесяц и звезда",
+    "tube": true,
+    "watertight": true,
+    "components": 1,
+    "exportReloadVerified": true,
+    "massSolidPETG": 48.701121326379344,
+    "assembledOverlapMM3": {},
+    "sizeMM": [
+      108.5999984741211,
+      108.5999984741211,
+      75.15750122070312
+    ],
+    "footOD": 108.6,
+    "footID": 98,
+    "physicalValidation": false
+  },
+  {
+    "id": "mosque",
+    "title": "Мечеть с двумя минаретами",
+    "tube": true,
+    "watertight": true,
+    "components": 1,
+    "exportReloadVerified": true,
+    "massSolidPETG": 49.081352339668165,
+    "assembledOverlapMM3": {},
+    "sizeMM": [
+      108.5999984741211,
+      108.5999984741211,
+      73.4551010131836
+    ],
+    "footOD": 108.6,
+    "footID": 98,
+    "physicalValidation": false
+  },
+  {
+    "id": "fanous",
+    "title": "Фанус — фонарь Рамадана",
+    "tube": true,
+    "watertight": true,
+    "components": 1,
+    "exportReloadVerified": true,
+    "massSolidPETG": 57.22504918740479,
+    "assembledOverlapMM3": {},
+    "sizeMM": [
+      108.5999984741211,
+      108.5999984741211,
+      71.49690246582031
+    ],
+    "footOD": 108.6,
+    "footID": 98,
+    "physicalValidation": false
+  },
+  {
+    "id": "rosette",
+    "title": "Восьмилучевая розетка",
+    "tube": true,
+    "watertight": true,
+    "components": 1,
+    "exportReloadVerified": true,
+    "massSolidPETG": 65.01046602794993,
+    "assembledOverlapMM3": {},
+    "sizeMM": [
+      108.5999984741211,
+      108.5999984741211,
+      74.1404037475586
+    ],
+    "footOD": 108.6,
+    "footID": 98,
+    "physicalValidation": false
+  },
+  {
+    "id": "mihrab",
+    "title": "Арка и сад",
+    "tube": true,
+    "watertight": true,
+    "components": 1,
+    "exportReloadVerified": true,
+    "massSolidPETG": 45.87379153347962,
+    "assembledOverlapMM3": {},
+    "sizeMM": [
+      108.5999984741211,
+      108.5999984741211,
+      74.1364974975586
+    ],
+    "footOD": 108.6,
+    "footID": 98,
+    "physicalValidation": false
+  }
+]

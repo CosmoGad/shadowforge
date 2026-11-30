@@ -1,0 +1,104 @@
+[
+  {
+    "file": "print/wall-base.stl",
+    "sha256": "041b0597001398888f084f6c9c5c75be863f56f26d17f58238df363ba79428cb",
+    "layers": 39,
+    "supportGenerated": true
+  },
+  {
+    "file": "print/front-square.stl",
+    "sha256": "f0bb1c944f6eaea826a1dd7f4d537e52826da42b20281c88fc75f11bad5726fb",
+    "layers": 83,
+    "supportGenerated": true
+  },
+  {
+    "file": "print/led-deck.stl",
+    "sha256": "209fc80f867329b9880d4dcd2597357a07197e58f994658ddeaa84feec9718bb",
+    "layers": 50,
+    "supportGenerated": true
+  },
+  {
+    "file": "print/optical-insert.stl",
+    "sha256": "26cd85d7a502f8d51d6428a2c458b0a6e55fae064b95f601f60933a4700abee1",
+    "layers": 503,
+    "supportGenerated": true
+  },
+  {
+    "file": "print/service-panel.stl",
+    "sha256": "f72bca4f44f2a588352a69943318b7178fb1913c253a32544941ecda4312d6e8",
+    "layers": 32,
+    "supportGenerated": false
+  },
+  {
+    "file": "print/square-cover.stl",
+    "sha256": "c04103d227adec620c93a14a2aa38a9b7c26447c701d8f3d4eab555d09c7af7e",
+    "layers": 31,
+    "supportGenerated": false
+  },
+  {
+    "file": "print/gold-frame.stl",
+    "sha256": "3a8e6e85f0aaed0428b4a89fe42be5ba74b2770a120923112deba76d8cd9d3c8",
+    "layers": 6,
+    "supportGenerated": false
+  },
+  {
+    "file": "print/gold-star.stl",
+    "sha256": "86ce59934ba91476697e9880a3f1411716cb3359ffb8692543e6f92f49390970",
+    "layers": 6,
+    "supportGenerated": false
+  },
+  {
+    "file": "print/gold-diamond--18--18.stl",
+    "sha256": "3e7280def4cb0203f84f92cf0a197b16093bf027a2c8b644af3702d09f364527",
+    "layers": 6,
+    "supportGenerated": false
+  },
+  {
+    "file": "print/gold-diamond--18-18.stl",
+    "sha256": "f80f9696c047be14f8fe7a8ecd9fa718340e01ec4fd90784c2cb7b55bd6042fa",
+    "layers": 6,
+    "supportGenerated": false
+  },
+  {
+    "file": "print/gold-diamond-18--18.stl",
+    "sha256": "3222e24803f659f0f412d5fdb47863d5213074a280e6111c365d426eece37a7a",
+    "layers": 6,
+    "supportGenerated": false
+  },
+  {
+    "file": "print/gold-diamond-18-18.stl",
+    "sha256": "2894008ce88fd0c3f5f739f46e5319c8a91211b949e5d1943c71353667676b18",
+    "layers": 6,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/crescent-star.stl",
+    "sha256": "2c66335acf4bbfa441d7d3694e54fe8165104964a60fe95513fb499e1c6e4b49",
+    "layers": 564,
+    "supportGenerated": true
+  },
+  {
+    "file": "alternative-inserts/mosque.stl",
+    "sha256": "672962b23b94047db2b5d83274ec48744260aadf4b93a6eff329d898d921fa03",
+    "layers": 553,
+    "supportGenerated": true
+  },
+  {
+    "file": "alternative-inserts/fanous.stl",
+    "sha256": "88191c4841f8fdd09f0a8db8dafeb196f65cf62dcf5cff63f629e197467b563e",
+    "layers": 583,
+    "supportGenerated": true
+  },
+  {
+    "file": "alternative-inserts/rosette.stl",
+    "sha256": "a7a5cb7c2700dc101fe823b0868b9c7bc990ac9e6d4b17496b12707b24faec9d",
+    "layers": 585,
+    "supportGenerated": true
+  },
+  {
+    "file": "alternative-inserts/mihrab.stl",
+    "sha256": "bd52bab7f37db9bb08ad052b762389d8f01e7ca13614bc545db2dd93143e1532",
+    "layers": 514,
+    "supportGenerated": true
+  }
+]
