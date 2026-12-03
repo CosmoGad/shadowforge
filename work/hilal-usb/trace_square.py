@@ -70,6 +70,8 @@ def path_visibility(scene,start,entry,exit,end,glass):
 def trace(variant):
     folder=OUT/'variants'/variant['id']
     center_y=variant['centerY']
+    span=variant.get('span',880)
+    pixel=span/N
     names=json.loads((OUT/'assembly.json').read_text())['files']
     files=[OUT/'assembly'/(name+'.stl') for name in names]
     files=[folder/'assembly.stl' if f.stem=='optical-insert' else f for f in files]
@@ -77,7 +79,7 @@ def trace(variant):
     opaque,wires=EmbreeScene(),EmbreeScene()
     a=make_scene([f for f in files if f.stem not in (wire_names | {'acrylic'})],opaque)
     b=make_scene([f for f in files if f.stem in wire_names],wires)
-    x=(np.arange(N)+.5-N/2)*PIXEL
+    x=(np.arange(N)+.5-N/2)*pixel
     xx,yy=np.meshgrid(x,center_y-x)
     xy=np.column_stack((xx.ravel(),yy.ravel()))
     wall=np.column_stack((xy,np.zeros(len(xy))))
@@ -85,7 +87,7 @@ def trace(variant):
     samples=qmc.Sobol(4,scramble=True,seed=33).random_base2(4)
     for sx,sy,px,py in samples:
         source=np.array([(sx-.5)*np.sqrt(2),(sy-.5)*np.sqrt(2),S])
-        offset=np.array([px-.5,py-.5])*PIXEL
+        offset=np.array([px-.5,py-.5])*pixel
         point=xy+offset
         delta=point-source[:2]
         normal=np.zeros_like(point)
@@ -110,15 +112,15 @@ def trace(variant):
     tar=shape(json.loads((folder/'target.geojson').read_text()))
     intended=contains_xy(tar,xy[:,0],xy[:,1])
     outside=np.max(abs(xy),axis=1)>72
-    region=outside & ((xy**2).sum(axis=1)<540**2)
+    region=outside if span>880 else outside & ((xy**2).sum(axis=1)<540**2)
     blocked=direct<.5*total
     union=region&(blocked|intended)
     shadow_cut=region&(~intended)&(direct<.5*without)&(without>.5*total)
     iou=float((region&blocked&intended).sum()/union.sum())
     metadata={'side_mm':130,'width_mm':tar.bounds[2]-tar.bounds[0],
               'height_mm':tar.bounds[3]-tar.bounds[1],'silhouette_iou':iou,
-              'wire_shadow_cm2':float(shadow_cut.sum()*PIXEL**2/100),
-              'span_mm':SPAN,'center_y_mm':center_y,'resolution':N,'emitter_samples':len(samples)}
+              'wire_shadow_cm2':float(shadow_cut.sum()*pixel**2/100),
+              'span_mm':span,'center_y_mm':center_y,'resolution':N,'emitter_samples':len(samples)}
     (folder/'shadow-metrics.json').write_text(json.dumps(metadata,indent=2))
     if variant['id']=='hilal':
         (OUT/'shadow-metrics.json').write_text(json.dumps(metadata,indent=2))

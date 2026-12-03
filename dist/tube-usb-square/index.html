@@ -16,13 +16,14 @@
   <main>
     <div class="heading">
       <div><h1>Hilal USB · квадрат</h1><p class="intro">Крышка цвета слоновой кости с золотистым обрамлением, центральной восьмиконечной звездой и четырьмя вставками-ромбами. Кабель выходит посередине нижней кромки корпуса.</p></div>
-      <a class="action dark" href="hilal-usb-square.zip" download>Весь комплект STL ↓</a>
+      <a class="action dark" href="hilal-usb-square.zip" download>Корпус и общие детали STL ↓</a>
     </div>
     <section class="layout">
       <div class="viewer">
         <nav class="pills" aria-label="Ракурс">
           <button type="button" data-view="wall" aria-pressed="true">На стене</button>
           <button type="button" data-view="assembly" aria-pressed="false" disabled>Сборка</button>
+          <button type="button" data-view="cartridge" aria-pressed="false" disabled>Вставка по частям</button>
           <button type="button" data-view="cover" aria-pressed="false" disabled>Крышка</button>
           <button type="button" data-view="explode" aria-pressed="false" disabled>Разнести детали</button>
           <button type="button" data-view="route" aria-pressed="false" disabled>Проводка</button>
@@ -32,7 +33,7 @@
           <canvas id="model" aria-label="Вращаемая модель квадратной Hilal" hidden></canvas>
           <p id="status" role="status">Загружаю 3D…</p>
         </div>
-        <div id="spread-bar" class="bar" hidden><label for="spread">Разнос деталей</label><input type="range" id="spread" min="0" max="100" value="85"><output for="spread" id="amount">85%</output><span class="order">От стены к комнате · основание, акриловые стенки, вставка, рама, площадка LED, крышка и золотистый декор.</span></div>
+        <div id="spread-bar" class="bar" hidden><label id="spread-label" for="spread">Разнос деталей</label><input type="range" id="spread" min="0" max="100" value="85"><output for="spread" id="amount">85%</output><span class="order" id="spread-order">От стены к комнате · основание, акриловые стенки, пятичастная теневая кассета, рама, площадка LED, крышка и золотистый декор.</span></div>
         <div class="bar">
           <label><input id="wires" type="checkbox" checked> Показывать провода и их тень</label>
           <span id="hint">Потяните для поворота · колесо для масштаба</span>
@@ -40,8 +41,9 @@
       </div>
       <aside>
         <h2><label for="pattern">Рисунок тени</label></h2>
+        <p><a href="ayat/">Создать надпись из Корана →</a></p>
         <select id="pattern" disabled><option>Мечеть в полумесяце</option></select>
-        <a class="action" id="insert-file" href="hilal-insert.zip" download>Скачать эту вставку · STL ↓</a>
+        <a class="action" id="insert-file" href="hilal-insert.zip" download>Скачать выбранную кассету · 5 STL ↓</a>
         <hr><h2>Размеры</h2>
         <dl>
           <dt>Рисунок на стене</dt><dd id="dimensions">57 × 61 см</dd>
@@ -50,10 +52,11 @@
           <dt>Питание</dt><dd>USB · 5 В</dd>
         </dl>
         <hr>
-        <p>Четыре грани каждой вставки печатаются одной деталью. Два винта M2 × 8 мм удерживают её с тыльной стороны. Для замены отключите USB, снимите лампу со стены, освободите вставку и площадку LED. Вставка выходит через переднюю раму.</p>
+        <p>В режиме «Вставка по частям» выбранный рисунок показан как пять реальных печатных деталей. Ползунок переводит их от расположения на столе после печати к собранному квадрату. Каждая стенка печатается плашмя без поддержек и входит сверху по двум скрытым Т-направляющим. Асимметричные пары не позволяют перепутать стороны. Рисунки, переходящие через угол, фиксируются минимальной каплей клея по уже чёрному угловому шву.</p>
+        <a class="action" href="snap-test.zip" download>Проверка соединений · 4 STL ↓</a>
         <p>Для прозрачного корпуса нужны четыре плоские стенки PMMA толщиной 2 мм.</p>
         <p>Крышка снимается вверх по двум направляющим. Для доступа к светодиоду оставьте около 13 см свободного места над лампой.</p>
-        <p>Шесть золотистых деталей печатаются отдельно и вклеиваются в подготовленные углубления крышки.</p>
+        <p>Для быстрой сборки напечатайте цельную накладку quick-decor со сменой цвета после 1,2 мм и закрепите на крышке тонкой двусторонней лентой. Вариант с шестью золотистыми вставками также входит в комплект.</p>
         <a href="assembly.txt">Комплектующие и инструкция</a>
       </aside>
     </section>

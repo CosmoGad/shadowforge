@@ -1,0 +1,11 @@
+{
+  "side_mm": 130,
+  "width_mm": 672.0,
+  "height_mm": 614.4612656845746,
+  "silhouette_iou": 0.9164022254275705,
+  "wire_shadow_cm2": 3.7346712802768165,
+  "span_mm": 880,
+  "center_y_mm": 123,
+  "resolution": 680,
+  "emitter_samples": 16
+}

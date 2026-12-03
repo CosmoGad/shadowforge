@@ -1,8 +1,8 @@
 [
   {
     "file": "print/wall-base.stl",
-    "sha256": "041b0597001398888f084f6c9c5c75be863f56f26d17f58238df363ba79428cb",
-    "layers": 39,
+    "sha256": "cd03ff2a7fc22481b7f4803436e84c61e68043d6abf9dafcb0874b45fd80f54d",
+    "layers": 79,
     "supportGenerated": true
   },
   {
@@ -15,12 +15,6 @@
     "file": "print/led-deck.stl",
     "sha256": "209fc80f867329b9880d4dcd2597357a07197e58f994658ddeaa84feec9718bb",
     "layers": 50,
-    "supportGenerated": true
-  },
-  {
-    "file": "print/optical-insert.stl",
-    "sha256": "26cd85d7a502f8d51d6428a2c458b0a6e55fae064b95f601f60933a4700abee1",
-    "layers": 503,
     "supportGenerated": true
   },
   {
@@ -72,33 +66,303 @@
     "supportGenerated": false
   },
   {
-    "file": "alternative-inserts/crescent-star.stl",
-    "sha256": "2c66335acf4bbfa441d7d3694e54fe8165104964a60fe95513fb499e1c6e4b49",
-    "layers": 564,
-    "supportGenerated": true
+    "file": "print/insert-carrier.stl",
+    "sha256": "19f748b39452a558c293d52d018f5f5e3449c691f71ff268127cf72fb2679b23",
+    "layers": 37,
+    "supportGenerated": false
   },
   {
-    "file": "alternative-inserts/mosque.stl",
-    "sha256": "672962b23b94047db2b5d83274ec48744260aadf4b93a6eff329d898d921fa03",
-    "layers": 553,
-    "supportGenerated": true
+    "file": "print/hilal-panel-back.stl",
+    "sha256": "927f57a4137e77dc1a4fcfde47a48dbd49611151d0e19f487595a22024a2e8da",
+    "layers": 21,
+    "supportGenerated": false
   },
   {
-    "file": "alternative-inserts/fanous.stl",
-    "sha256": "88191c4841f8fdd09f0a8db8dafeb196f65cf62dcf5cff63f629e197467b563e",
-    "layers": 583,
-    "supportGenerated": true
+    "file": "print/hilal-panel-front.stl",
+    "sha256": "86b32ff85d0b4b8f371d47b3ca93119e7f583189f2124cd8b08949b9d18bbd74",
+    "layers": 21,
+    "supportGenerated": false
   },
   {
-    "file": "alternative-inserts/rosette.stl",
-    "sha256": "a7a5cb7c2700dc101fe823b0868b9c7bc990ac9e6d4b17496b12707b24faec9d",
-    "layers": 585,
-    "supportGenerated": true
+    "file": "print/hilal-panel-left.stl",
+    "sha256": "4785ecfecb63c1938217b424804056ee0718eb6ff592cea106276552e94a3107",
+    "layers": 21,
+    "supportGenerated": false
   },
   {
-    "file": "alternative-inserts/mihrab.stl",
-    "sha256": "bd52bab7f37db9bb08ad052b762389d8f01e7ca13614bc545db2dd93143e1532",
-    "layers": 514,
-    "supportGenerated": true
+    "file": "print/hilal-panel-right.stl",
+    "sha256": "ce605f2290f404b766d67fc4eab419e883bed49f0cc6ae329b3a7ca429fc6844",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "fit-test/clip-base.stl",
+    "sha256": "9dbd372134424ea9364b7500520231c2a6533de77648610d60fde5672fff6b2d",
+    "layers": 73,
+    "supportGenerated": false
+  },
+  {
+    "file": "fit-test/clip-insert.stl",
+    "sha256": "690f1149fb8c504924e9c4a4febcc0e4712dd0b994c221fbc6a0362ff3ccf934",
+    "layers": 10,
+    "supportGenerated": false
+  },
+  {
+    "file": "fit-test/rail-carrier.stl",
+    "sha256": "368a4324c599a5442596d12ad8096945e960d0ba6cc2bbbd37aed241e260926c",
+    "layers": 37,
+    "supportGenerated": false
+  },
+  {
+    "file": "fit-test/rail-panel.stl",
+    "sha256": "6cd54536c4465c15dfc1de08499b013b3d61d1eeb7551cf38fda2d39a7a103ee",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/crescent-star/crescent-star-panel-front.stl",
+    "sha256": "f02cef38da51b6de70093b67fce1f2012d1aff39f17f071f84fdf95d85954a56",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/crescent-star/crescent-star-panel-right.stl",
+    "sha256": "4ee4a2ccdd201cc971cfc27e13a1c93585cde012db8ca3da27e2087fe607ed5b",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/crescent-star/crescent-star-panel-back.stl",
+    "sha256": "f018f41e3098206876d63f1efd16d6c8c7fe05d4ab8962f8d0e55560e0e4ea9c",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/crescent-star/crescent-star-panel-left.stl",
+    "sha256": "402d2418740b4c8538ee525c33f3d8f8a2795a1f65665f328644d65098fcd797",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/mosque/mosque-panel-front.stl",
+    "sha256": "7cb1fb056bbd906738e200614bde69eb0f35e6f0c629d059561f70eb32742021",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/mosque/mosque-panel-right.stl",
+    "sha256": "6380c518229acd6971fda35e6d40db31c6e0aed21bbad81992c61d8362d793ae",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/mosque/mosque-panel-back.stl",
+    "sha256": "f888d3f85de9777ffba8a975b2f7c867b745bdfee3960037f6cd37e85d082a3d",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/mosque/mosque-panel-left.stl",
+    "sha256": "ea614db1308143bfe7acd7e592e9b8fe4e243aba5f80c7343bd70977d4a3088a",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/fanous/fanous-panel-front.stl",
+    "sha256": "8c7280f4497f8a9e6090b41621afef257591a64f6ae354fb1927ca28e0d734f5",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/fanous/fanous-panel-right.stl",
+    "sha256": "3e47097312cc91e773f453c9b406abff509c61c7cfbd9173fafd1701484e61c8",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/fanous/fanous-panel-back.stl",
+    "sha256": "db5b978f15746bba9f3bdfcab0a5f838ca07fc59aef9d97183f36108eff065ec",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/fanous/fanous-panel-left.stl",
+    "sha256": "5061ad3e96a4852673b700207e6613833ac4cd5d79ed656509d7e43c34824257",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/rosette/rosette-panel-front.stl",
+    "sha256": "253445ddbe0e7c32621cbd9d113f1a219a42ab0483efd32ae342df256671aecb",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/rosette/rosette-panel-right.stl",
+    "sha256": "a82761b15a9547dbce5c83e2c6ac69846448e64333e682e80d9d0d4309266be1",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/rosette/rosette-panel-back.stl",
+    "sha256": "358e4009a451fe3050a8385747ae8bbe57a2d4182d9412052850da198bff5f3c",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/rosette/rosette-panel-left.stl",
+    "sha256": "26db3421ad37721282d4a4894f2e109474be5672da3bcaeafeda39201a807a17",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/mihrab/mihrab-panel-front.stl",
+    "sha256": "cc30ebb6abb779e3516f0146a3e17f8a85b1507cc9f1700278a709bfa8e3f6e9",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/mihrab/mihrab-panel-right.stl",
+    "sha256": "e20cc5bf4d70c77251f7760326136957153c17dda4bdb94ffea6a4918192dbf5",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/mihrab/mihrab-panel-back.stl",
+    "sha256": "7ec59a56fb2d7306e18b9c51b0fba0d1db82d4a3e096fcb1370fe3e0939c1037",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/mihrab/mihrab-panel-left.stl",
+    "sha256": "721e83f903b99a4229b3ef14bba45a880bd600f0b04849f992a2ea712648cce0",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/haram/haram-panel-front.stl",
+    "sha256": "1fc99434038e2f88354c7d8226bd04f4021970995162b4c95ab71e1d3b7313d3",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/haram/haram-panel-right.stl",
+    "sha256": "071a5098819e7900e0ee96cfa774b7c4eae6c7b47d5e6fabbbec2cd86000abde",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/haram/haram-panel-back.stl",
+    "sha256": "f966af3b509fe20d0bff2a00f3f97d0c42fc82e9ff317acd468f9a2cdceaa82a",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/haram/haram-panel-left.stl",
+    "sha256": "8ee86dd1f9d989c0009fff1613f130607a0bdd07a10aee500b82a9b8baf5f2b6",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/reflection/reflection-panel-front.stl",
+    "sha256": "215943f4f3b67d8d39eaf586866940904c31ca8932c5b59c7dfb0f6074e36bb1",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/reflection/reflection-panel-right.stl",
+    "sha256": "4d221dee3ca38d38c5b57be9ab926f134fdb2476e9ab597d2f03c3e90826478b",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/reflection/reflection-panel-back.stl",
+    "sha256": "a0371b916a803b6c199fe2c12d80523b65e873e8909e954ba695731b78941597",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/reflection/reflection-panel-left.stl",
+    "sha256": "87f0e191e464acf1c6a0c938aa91352f17835b58cea85fb3d24808291eb70b5c",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/fanous-night/fanous-night-panel-front.stl",
+    "sha256": "92b1c24a5b1c4feaef95edca528ecce9e2ff2d586b5192a39e584cc69b021bc2",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/fanous-night/fanous-night-panel-right.stl",
+    "sha256": "08b4838b1fed20acde031dc7fa3b1e434d800a5acd9ba7cba17afd0907ec20eb",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/fanous-night/fanous-night-panel-back.stl",
+    "sha256": "88e2a07f9b8b753777400508d5af5450b29694fe7c4b9b2bba0e6ab187c30aa0",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/fanous-night/fanous-night-panel-left.stl",
+    "sha256": "25a8b48537f40b624f9ee106729608ff04c59e50e2c0a45897dc6dc441e40506",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/dome/dome-panel-front.stl",
+    "sha256": "9a22302177b2974866890ca6bb3d5f7d0da5999a19902168f550726cc5dd4b85",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/dome/dome-panel-right.stl",
+    "sha256": "5f55dc42a9bb821781d79a1436aba287492b2dd05a7d21d8772fb5b1fe58a2a2",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/dome/dome-panel-back.stl",
+    "sha256": "1f476faa8472b1864cf1e2e0dfd209a9452c2eda839afae6a25ff004f97e94be",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/dome/dome-panel-left.stl",
+    "sha256": "ced56c98dfd96ca56dcffd6e39f2c4c443caca01a950a35cd019b8d1f532db37",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/lace-hilal/lace-hilal-panel-front.stl",
+    "sha256": "29791f61845f9f5f1fbb261c69b137c13786cc0d8b7c4d35e10e895f83c028c9",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/lace-hilal/lace-hilal-panel-right.stl",
+    "sha256": "38269dd53d4defd42580e0ca1f8fc762f2a35c061632f1bba3f756cee486c234",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/lace-hilal/lace-hilal-panel-back.stl",
+    "sha256": "ba1f801ff3557b61e3d4e9cf2d92ff75ca5dbf42c003fd74cd5fb6e11a2d7e6f",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "alternative-inserts/lace-hilal/lace-hilal-panel-left.stl",
+    "sha256": "0c661c0b9e8ab341fc34e1d9d2cc8224026f5e99a06de632e0f27eaf881381f9",
+    "layers": 21,
+    "supportGenerated": false
+  },
+  {
+    "file": "optional/quick-decor.stl",
+    "sha256": "85a48bf1230576d8bb0fbeda314fbe630af3401d2ce527987a49cf083f228c0b",
+    "layers": 9,
+    "supportGenerated": false
   }
 ]

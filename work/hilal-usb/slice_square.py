@@ -25,7 +25,9 @@ def main():
         def slice_part(name):
             stl = folder / name
             gcode = stl.with_suffix('.gcode')
-            supported = not (stl.stem.startswith('gold-') or stl.stem in {'service-panel','square-cover'})
+            flat_insert = stl.stem == 'insert-carrier' or '-panel-' in stl.stem or stl.stem.startswith('rail-')
+            supported = not (flat_insert or stl.stem.startswith('gold-') or
+                             stl.stem in {'service-panel','square-cover','quick-decor'})
             flags = ['--support-material','--support-material-auto','--support-material-threshold','45',
                      '--support-material-contact-distance','0.2','--brim-width','3'] if supported else []
             subprocess.run([str(exe),'--threads','2','--export-gcode','--nozzle-diameter','0.4',

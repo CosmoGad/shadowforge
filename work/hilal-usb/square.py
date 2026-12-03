@@ -1,13 +1,15 @@
 """Hilal USB with flat acrylic sides and four printable optical panels."""
+from pathlib import Path
 import base64
 import json
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
-from shapely import affinity, get_parts
+from shapely import affinity, get_parts, set_precision
 from shapely.geometry import LineString, Point, Polygon, box as rectangle, shape
 from shapely.ops import unary_union
 import trimesh as tm
+import manifold3d as mf
 
 from build import ROOT, OUT as ROUND, box, cut, cylinder, path, shifted, union, write_module
 
@@ -105,19 +107,43 @@ def square_cover():
     return cut(cover,[*engraving,*pockets])
 
 
-def face_panel(target, index):
+def face_panel(target, index, clean=False):
     local = affinity.rotate(target, -90*index, origin=(0,0))
     visible = local.intersection(Polygon([(R, -R), (1200,-1200), (1200,1200), (R,R)]))
     def unproject(xy):
         normal, along = np.asarray(xy).T
+        if clean:
+            # Compensate the 2 mm parallel acrylic slab in the reverse projection.
+            distance=np.hypot(along,S)
+            air=normal-2
+            slope=distance/air
+            for _ in range(5):
+                denom=np.sqrt(1.49**2+(1.49**2-1)*slope*slope)
+                slope-=(air*slope+2*slope/denom-distance)/(air+2*1.49**2/denom**3)
+            factor=np.where(normal>60,normal*slope/distance,1)
+            return np.column_stack((R*along/normal*factor,S-S*R/normal*factor))
         return np.column_stack((R*along/normal, S-S*R/normal))
 
     polygons = [Polygon(unproject(p.exterior.coords), [unproject(h.coords) for h in p.interiors])
                 for p in get_parts(visible) if p.geom_type == 'Polygon']
     flat = unary_union([rectangle(-R, 3, R, 17), *polygons]).intersection(rectangle(-R, 3, R, 99))
     flat = flat.simplify(.035, preserve_topology=True).buffer(0)
-    flat_mesh = tm.util.concatenate([tm.creation.extrude_polygon(p, THICK, engine='earcut')
-                                     for p in get_parts(flat)])
+    if clean:
+        flat=set_precision(flat.buffer(.065,quad_segs=4),.02).buffer(.07).buffer(-.07)
+        flat=flat.intersection(rectangle(-R-.035,3,R+.035,99)).simplify(.025)
+        flat=flat.buffer(.012,join_style=2).intersection(rectangle(-R-.035,3,R+.035,99))
+        loops=[np.asarray(r.coords)[:-1] for p in get_parts(flat)
+               for r in (p.exterior,*p.interiors)]
+        solid=mf.CrossSection(loops,mf.FillRule.EvenOdd).extrude(THICK).to_mesh()
+        flat_mesh=tm.Trimesh(solid.vert_properties[:,:3],solid.tri_verts)
+    else:
+        flat_mesh = tm.util.concatenate([tm.creation.extrude_polygon(p, THICK, engine='earcut')
+                                         for p in get_parts(flat)])
+    return map_face_mesh(flat_mesh,index)
+
+
+def map_face_mesh(flat_mesh,index):
+    """Map local (along, height, normal) coordinates onto one lamp side."""
     local = flat_mesh.vertices
     scale = 1+local[:,2]/R
     angle=np.radians(index*90)
@@ -128,6 +154,67 @@ def face_panel(target, index):
     mesh=tm.Trimesh(vertices=np.column_stack((projected,depth)), faces=flat_mesh.faces)
     mesh.fix_normals()
     return cut(mesh,[box((120,120,10),(0,0,-2.2))])
+
+
+def key_positions(index):
+    # Asymmetric pairs key every side, preventing front/back or left/right swaps.
+    return ((-34,34),(-31,34),(-34,31),(-31,31))[index]
+
+
+def panel_keys(index):
+    # Two printable 45-degree T-keys sit behind the already opaque lower band.
+    # In the flat print the decorated outer face is on the bed and the keys grow upward.
+    section=Polygon([(-1.7,.16),(1.7,.16),(1.7,-1.0),(2.45,-1.8),
+                     (2.45,-2.25),(-2.45,-2.25),(-2.45,-1.8),(-1.7,-1.0)])
+    keys=[]
+    for along in key_positions(index):
+        key=tm.creation.extrude_polygon(section,6,engine='earcut')
+        key.vertices=key.vertices[:,[0,2,1]]
+        key.apply_translation((along,9.5,0))
+        keys.append(map_face_mesh(key,index))
+    return keys
+
+
+def split_panels(goal,clean=False):
+    sockets=[box((1.28,7.3,3.8),(sign*52.27,19,14.1)) for sign in (-1,1)]
+    wire_notch=box((4.8,7,5),(0,-53,2.5))
+    panels=[]
+    for index in range(4):
+        panel=union([face_panel(goal,index,clean),*panel_keys(index)])
+        panel=cut(panel,[wire_notch,*sockets])
+        panels.append(panel)
+    return panels
+
+
+def insert_carrier():
+    # A low internal cassette keeps the four flat-printed walls square. Its slide
+    # channels are open at the top, so every wall drops in without glue or screws.
+    outer=box((103.2,103.2,7.4),(0,0,12.9))
+    inner=box((96.6,96.6,9.4),(0,0,12.9))
+    carrier=cut(outer,[inner])
+    section=Polygon([(-1.7,.16),(1.7,.16),(1.7,-1.0),(2.45,-1.8),
+                     (2.45,-2.25),(-2.45,-2.25),(-2.45,-1.8),(-1.7,-1.0)])
+    channel=section.buffer(.22,join_style=2)
+    channels=[]
+    for index in range(4):
+        for along in key_positions(index):
+            slot=tm.creation.extrude_polygon(channel,8.7,engine='earcut')
+            slot.vertices=slot.vertices[:,[0,2,1]]
+            slot.apply_translation((along,9.0,0))
+            channels.append(map_face_mesh(slot,index))
+    # The base snap fingers need a clear inward flex path behind their two pockets.
+    releases=[box((4.3,9.0,8.8),(sign*50.3,19,12.7)) for sign in (-1,1)]
+    wire_relief=box((7.0,4.2,8.0),(0,-50.0,13.0))
+    carrier=cut(carrier,[*channels,*releases,wire_relief])
+    pull_tabs=[box((4.0,14,5.0),(sign*49.6,0,13.2)) for sign in (-1,1)]
+    bypass_ribs=[box((2.2,12,5.5),(sign*47.7,19,13.0)) for sign in (-1,1)]
+    return union([carrier,*pull_tabs,*bypass_ribs])
+
+
+def split_stencil(goal,clean=False):
+    carrier=insert_carrier()
+    panels=split_panels(goal,clean)
+    return carrier,panels,tm.util.concatenate([carrier,*panels])
 
 
 def plate_and_routing():
@@ -179,12 +266,21 @@ def exchange_frame(front):
     return frame,deck
 
 
-def stencil(goal):
-    panels = [face_panel(goal,i) for i in range(4)]
-    bosses = [cylinder(3.3,5.05,14,x,19,n=32) for x in (-50.45,50.45)]
-    return cut(union(panels+bosses),
-               [box((4.8,7,5),(0,-53,2.5)),
-                *[cylinder(.85,4.9,12,x,19,n=32) for x in (-50.45,50.45)]])
+def stencil(goal,clean=False):
+    panels = [face_panel(goal,i,clean) for i in range(4)]
+    grips=[track(0,[(sign*x,z) for x,z in [(52.4,10),(52.4,17),(47.8,17),(47.8,14.4)]],-7,7)
+           for sign in (-1,1)]
+    sockets=[box((1.28,7.3,3.8),(sign*52.27,19,14.1)) for sign in (-1,1)]
+    return cut(union(panels+grips),[box((4.8,7,5),(0,-53,2.5)),*sockets])
+
+
+def snap_fingers():
+    # The two sloping faces deflect each cantilever inward on entry and withdrawal.
+    profile=[(48.7,4.7),(51.65,4.7),(51.65,12.6),(52.62,13.8),
+             (52.62,14.35),(51.6,15.65),(50.35,15.65),(50.35,6.6)]
+    return [track(0,[(sign*x,z) for x,z in profile],15.7,22.3) for sign in (-1,1)]
+
+
 
 
 def square_art(key, source):
@@ -230,16 +326,18 @@ def targets():
     for variant in json.loads((source/'manifest.json').read_text(encoding='utf8')):
         yield variant['id'],variant['title'],source/variant['id']/'target.geojson'
 
+    for key,title in [('haram','Аль-Харам'),('reflection','Отражение'),('fanous-night','Ночь фанусов'),
+                      ('dome','Купол изнутри'),('lace-hilal','Кружевной хилал')]:
+        yield key,title,Path(__file__).parent/'designs'/(key+'.geojson')
+
 
 def main():
     for folder in (WEB, OUT/'assembly',OUT/'print'):
         folder.mkdir(parents=True,exist_ok=True)
     goal=shape(json.loads((ROOT/'outputs/hilal-v2-print/target.geojson').read_text()))
     goal=affinity.scale(goal,SCALE,SCALE,origin=(0,0))
-    insert=stencil(goal)
+    carrier,insert_panels,insert=split_stencil(goal)
     rear,front=plate_and_routing()
-    rear=cut(rear,[tool for x in (-50.45,50.45) for tool in
-                   (cylinder(1.15,0,5.2,x,19),cylinder(2.15,0,2.4,x,19))])
     front,deck=exchange_frame(front)
     buy={name:load(name) for name in ('led-board','plate','board','resistor','resistor-leads','board-links')}
     buy['acrylic']=tm.util.concatenate([box((119.8,2,97.8),(0,sign*59,54))
@@ -256,8 +354,11 @@ def main():
             (sign*12.4,0,100.65),(sign*8,0,100.65)],.22)
     # Access to the under-panel wire turn is provided by a rear-open recess.
     rear=cut(rear,[box((6,12,3.2),(0,-53,2.6))])
+    rigid_base=rear
+    fingers=snap_fingers()
+    rear=union([rear,*fingers])
     cover = square_cover()
-    parts={'wall-base':rear,'front-square':front,'led-deck':deck,'optical-insert':insert,
+    parts={'wall-base':rear,'front-square':front,'led-deck':deck,
            'service-panel':load('service-panel'),'square-cover':cover,**gold_parts()}
     for name,mesh in parts.items():
         if name.startswith('gold-'):
@@ -270,7 +371,10 @@ def main():
     for rise in (0,1,3,10,45,100):
         assert abs(tm.boolean.intersection([front,shifted(deck,(0,0,rise))],engine='manifold').volume)<.001
     assert abs(tm.boolean.intersection([cover,deck],engine='manifold').volume)<.001
-    all_parts={**parts,**buy}
+    insert_display={'insert-carrier':carrier,**{
+        'insert-panel-'+side:panel for side,panel in
+        zip(('front','right','back','left'),insert_panels)}}
+    all_parts={**parts,**buy,**insert_display}
     applied={}
     for name,mesh in parts.items():
         mesh=mesh.copy()
@@ -283,6 +387,11 @@ def main():
         mesh.export(dest)
         checked=tm.load_mesh(dest)
         assert checked.is_volume and checked.body_count == 1, (name,checked.body_count)
+    carrier_print=shifted(carrier,(0,0,-carrier.bounds[0,2]))
+    carrier_file=OUT/'print'/'insert-carrier.stl'
+    carrier_print.export(carrier_file)
+    checked=tm.load_mesh(carrier_file)
+    assert checked.is_volume and checked.body_count == 1
     for name,mesh in all_parts.items():
         mesh.export(OUT/'assembly'/(name+'.stl'))
         applied[name] = [base64.b64encode(a.tobytes()).decode('ascii') for a in
@@ -293,17 +402,42 @@ def main():
     catalog = []
     extra = []
     for key,title,source in targets():
-        goal=affinity.scale(square_art(key,source),SCALE,SCALE,origin=(0,0))
+        goal=square_art(key,source)
+        if source.parent.name!='designs':
+            goal=affinity.scale(goal,SCALE,SCALE,origin=(0,0))
         folder=OUT/'variants'/key
         folder.mkdir(parents=True,exist_ok=True)
         (folder/'target.geojson').write_text(json.dumps(goal.__geo_interface__))
-        mask=insert if key=='hilal' else stencil(goal)
+        variant_carrier,panels,mask=split_stencil(goal,source.parent.name=='designs')
+        assert variant_carrier.is_volume and variant_carrier.body_count==1,key
+        normals=((1,0,0),(0,1,0),(-1,0,0),(0,-1,0))
+        for panel,normal in zip(panels,normals):
+            overlap=tm.boolean.intersection([variant_carrier,panel],engine='manifold',check_volume=False)
+            assert abs(overlap.volume)<.001,(key,'carrier overlap',overlap.volume)
+            held=tm.boolean.intersection(
+                [variant_carrier,shifted(panel,tuple(.55*x for x in normal))],
+                engine='manifold',check_volume=False)
+            assert held.volume>.05,(key,'uncaptive panel')
+            for rise in (1,3,7):
+                moving=shifted(panel,(0,0,rise))
+                overlap=tm.boolean.intersection(
+                    [variant_carrier,moving],engine='manifold',check_volume=False)
+                assert abs(overlap.volume)<.001,(key,'blocked insertion',rise,overlap.volume)
         mask.export(folder/'assembly.stl')
-        printable=shifted(mask,(0,0,-mask.bounds[0,2]))
-        path_stl=folder/f'{key}.stl'
-        printable.export(path_stl)
-        loaded=tm.load_mesh(path_stl)
-        assert loaded.is_volume and loaded.body_count==1 and abs(loaded.bounds[0,2])<1e-5,key
+        panel_files=[]
+        for side,panel in zip(('front','right','back','left'),panels):
+            normal=np.array([[1,0,0],[0,1,0],[-1,0,0],[0,-1,0]])[len(panel_files)]
+            rotation=tm.geometry.align_vectors(normal,[0,0,-1])
+            printable=panel.copy()
+            printable.apply_transform(rotation)
+            printable=shifted(printable,(0,0,-printable.bounds[0,2]))
+            path_stl=folder/f'{key}-panel-{side}.stl'
+            printable.export(path_stl)
+            loaded=tm.load_mesh(path_stl)
+            assert loaded.is_volume and abs(loaded.bounds[0,2])<1e-5,(key,side,loaded.body_count)
+            # The panel is delivered face-down and must stay a thin flat print.
+            assert loaded.extents[2] < 5 and max(loaded.extents[:2]) > 80,(key,side,loaded.extents)
+            panel_files.append(path_stl)
         assert abs(mask.bounds[:,:2]).max()<55
         for fixed in [rear,front,deck,buy['acrylic'],buy['wire-0'],buy['wire-1']]:
             overlap=tm.boolean.intersection([mask,fixed],engine='manifold',check_volume=False)
@@ -312,30 +446,74 @@ def main():
         # Forward supply leads park on the rim; the rear lead crossing lies below the foot.
         for lift in (1,3,10,40,80,110):
             moving=shifted(mask,(0,0,lift))
-            for fixed in (rear,front,buy['acrylic']):
+            for fixed in (rigid_base,front,buy['acrylic']):
                 assert abs(tm.boolean.intersection([moving,fixed],engine='manifold').volume)<.002,(key,lift)
+        for sign,finger in zip((-1,1),fingers):
+            at_ramp=shifted(mask,(0,0,4))
+            assert tm.boolean.intersection([at_ramp,finger],engine='manifold').volume>.1,key
+            # At the hook height the flexure needs less than 0.8 mm radial travel.
+            assert abs(tm.boolean.intersection([at_ramp,shifted(finger,(-sign*.8,0,0))],engine='manifold').volume)<.002,key
         prefix='' if key=='hilal' else key+'-'
         if key!='hilal':
-            extra.append(path_stl)
+            extra.extend(panel_files)
         with ZipFile(WEB/(key+'-insert.zip'),'w',ZIP_DEFLATED) as one:
-            one.write(path_stl,'print/'+key+'.stl')
-        if prefix:
-            arrays=[base64.b64encode(a.tobytes()).decode('ascii') for a in
-                    (mask.vertices.astype('<f4'),mask.faces.astype('<u4'))]
-            write_module(WEB/(prefix+'mesh.js'),arrays)
+            one.write(carrier_file,'print/insert-carrier.stl')
+            for panel_file in panel_files:
+                one.write(panel_file,'print/'+panel_file.name)
+        panel_arrays={side:[base64.b64encode(a.tobytes()).decode('ascii') for a in
+                            (panel.vertices.astype('<f4'),panel.faces.astype('<u4'))]
+                      for side,panel in zip(('front','right','back','left'),panels)}
+        mesh_file=key+'-mesh.js'
+        write_module(WEB/mesh_file,panel_arrays)
         x0,y0,x1,y1=goal.bounds
-        catalog.append(dict(id=key,title=title,prefix=prefix,
+        catalog.append(dict(id=key,title=title,prefix=prefix,mesh=mesh_file,
+            span=max(880,round(max(2*abs(x0),2*abs(x1),y1-y0)+100)),
             centerY=130 if key=='hilal' else round((y0+y1)/2),
             width=round((x1-x0)/10),height=round((y1-y0)/10)))
     (WEB/'inserts.json').write_text(json.dumps(catalog,ensure_ascii=False,indent=2),encoding='utf8')
+    # Optional face-up print: change filament after the 1.2 mm ivory field.
+    field=rounded_plate(0,1.2,63.4)
+    grooves=[shifted(tm.creation.extrude_polygon(g,1,engine='earcut'),(0,0,.8))
+             for g in get_parts(tile_lines())]
+    highlights=[shifted(tm.creation.extrude_polygon(g,1.1,engine='earcut'),(0,0,.7))
+                for g in gold_shapes().values()]
+    applique=union([cut(field,grooves),*highlights])
+    applique_file=OUT/'print'/'quick-decor.stl'
+    applique.export(applique_file)
+    checked=tm.load_mesh(applique_file)
+    assert checked.is_volume and checked.body_count==1 and abs(checked.bounds[0,2])<1e-5
+    coupon_files=[]
+    coupon_jobs=[
+        ('clip-base',rear,box((16,18,18),(50,19,8)),None),
+        ('clip-insert',insert_panels[0],box((16,18,18),(50,19,8)),
+         tm.geometry.align_vectors([1,0,0],[0,0,-1])),
+        ('rail-carrier',carrier,box((12,14,12),(50,34,13)),None),
+        ('rail-panel',insert_panels[0],box((12,14,12),(50,34,13)),
+         tm.geometry.align_vectors([1,0,0],[0,0,-1]))]
+    for name,part,coupon_box,rotation in coupon_jobs:
+        sample=tm.boolean.intersection([part,coupon_box],engine='manifold')
+        if rotation is not None:
+            sample.apply_transform(rotation)
+        sample=shifted(sample,-sample.bounds[0])
+        dest=OUT/'print'/(name+'.stl')
+        sample.export(dest)
+        checked=tm.load_mesh(dest)
+        assert checked.is_volume and checked.body_count==1
+        coupon_files.append(dest)
+    with ZipFile(WEB/'snap-test.zip','w',ZIP_DEFLATED) as test:
+        for dest in coupon_files:
+            test.write(dest,dest.name)
     with ZipFile(WEB/'hilal-usb-square.zip','w',ZIP_DEFLATED) as kit:
         for name in parts:
+            if name == 'optical-insert':
+                continue
             kit.write(OUT/'print'/(name+'.stl'),'print/'+name+'.stl')
-        for mask_file in extra:
-            kit.write(mask_file,'alternative-inserts/'+mask_file.name)
+        for dest in coupon_files:
+            kit.write(dest,'fit-test/'+dest.name)
+        kit.write(applique_file,'optional/quick-decor.stl')
         kit.write(WEB/'assembly.txt','assembly.txt')
         kit.write(ROOT/'dist/tube-usb/drill.svg','drill.svg')
-    print('Built',len(parts),'printable parts; silhouette bounds',goal.bounds)
+    print('Built split flat-print cartridges for',len(catalog),'designs; silhouette bounds',goal.bounds)
 
 
 if __name__ == '__main__':

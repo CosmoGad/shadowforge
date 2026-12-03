@@ -54,26 +54,29 @@ async function showModel(catalog) {
   const loader = new T.TextureLoader();
   const variants = new Map();
   await Promise.all(catalog.map(async item => {
-    const [arrays, ...textures] = await Promise.all([
-      item.prefix ? import('./'+item.prefix+'mesh.js').then(m=>m.default) : geometry['optical-insert'],
+    const [panelArrays, ...textures] = await Promise.all([
+      import('./'+item.mesh).then(m=>m.default),
       ...['without-wires','shadow'].map(async name => {
         const tex = await loader.loadAsync('./'+item.prefix+name+'.jpg');
         tex.colorSpace = T.SRGBColorSpace;
         return tex;
       })
     ]);
-    variants.set(item.id,{mesh:makeGeometry(arrays),textures});
+    variants.set(item.id,{panels:Object.fromEntries(
+      Object.entries(panelArrays).map(([side,arrays])=>[side,makeGeometry(arrays)])),textures});
   }));
   const wallMaterial = new T.MeshBasicMaterial({map:variants.get(current.id).textures[Number(cable.checked)],toneMapped:false});
   const wall = new T.Mesh(new T.PlaneGeometry(880,880),wallMaterial);
   wall.position.set(0,130,-.05);
   scene.add(wall);
   const colors = {'wall-base':0x32342e,'led-deck':0x42463d,'front-square':0x383b32,'square-cover':0xe8dec7,
-    'optical-insert':0x232720,'cable':0x2a2b26,'board':0x567655,
+    'insert-carrier':0x232720,'insert-panel-front':0x232720,'insert-panel-right':0x232720,
+    'insert-panel-back':0x232720,'insert-panel-left':0x232720,'cable':0x2a2b26,'board':0x567655,
     'led-board':0xcda870,'plate':0xadb5b3,'wire-0':0xb76352,'wire-1':0x453b2e,
     'usb-0':0xb76352,'usb-1':0x453b2e,'resistor':0x96765d};
   const wires = new Set(['cable','wire-0','wire-1','usb-0','usb-1']);
-  const closedOnly = new Set(['square-cover','optical-insert']);
+  const insertNames=['insert-carrier','insert-panel-front','insert-panel-right','insert-panel-back','insert-panel-left'];
+  const closedOnly = new Set(['square-cover',...insertNames]);
   function makeGeometry([vertices,faces]) {
     const decode = encoded => Uint8Array.from(atob(encoded), code => code.charCodeAt(0)).buffer;
     const shape = new T.BufferGeometry();
@@ -84,7 +87,8 @@ async function showModel(catalog) {
   }
   const parts = new Map();
   for (const [name,arrays] of Object.entries(geometry)) {
-    const shape = name==='optical-insert' ? variants.get('hilal').mesh : makeGeometry(arrays);
+    const side=name.startsWith('insert-panel-')?name.slice(13):null;
+    const shape = side ? variants.get('hilal').panels[side] : makeGeometry(arrays);
     const clear = name==='acrylic';
     const gold = name.startsWith('gold-');
     const material = new T.MeshStandardMaterial({color:gold?0xc9a34f:colors[name]??0xc4c1b1,
@@ -107,47 +111,106 @@ async function showModel(catalog) {
     wall:[[0,130,0],[0,0,1420]],
     assembly:[[0,-12,61],[146,95,324]],
     explode:[[0,-14,208],[605,218,268]],
+    cartridge:[[0,0,26],[330,330,310]],
     cover:[[0,0,116],[-48,37,258]],
     route:[[0,-40,62],[165,-145,260]]
   };
   const offsets = {
-    'service-panel':[0,0,-38], 'optical-insert':[0,0,136], 'front-square':[0,0,191],
+    'service-panel':[0,0,-38], 'insert-carrier':[0,0,136],
+    'insert-panel-front':[0,0,136], 'insert-panel-right':[0,0,136],
+    'insert-panel-back':[0,0,136], 'insert-panel-left':[0,0,136], 'front-square':[0,0,191],
     'led-deck':[0,0,248], 'plate':[0,0,232], 'led-board':[0,0,212],
     'square-cover':[0,20,295], 'board':[0,0,17], 'board-links':[0,0,17],
     'resistor':[0,0,29], 'resistor-leads':[0,0,29],
     'acrylic-0':[0,-35,40], 'acrylic-1':[0,35,40],
     'acrylic-2':[-35,0,40], 'acrylic-3':[35,0,40]
   };
+  const spreadValues={explode:85,cartridge:0};
+  const sidePose={
+    front:{normal:[1,0,0],target:[0,-128,0]},
+    right:{normal:[0,1,0],target:[128,0,0]},
+    back:{normal:[-1,0,0],target:[0,128,0]},
+    left:{normal:[0,-1,0],target:[-128,0,0]}
+  };
+  const identity=new T.Quaternion();
+  const zero=new T.Vector3();
+  function flatPose(part,side) {
+    const setup=sidePose[side];
+    const rotation=new T.Quaternion().setFromUnitVectors(
+      new T.Vector3(...setup.normal),new T.Vector3(0,0,-1));
+    const matrix=new T.Matrix4().makeRotationFromQuaternion(rotation);
+    part.geometry.computeBoundingBox();
+    const bounds=part.geometry.boundingBox.clone().applyMatrix4(matrix);
+    const center=bounds.getCenter(new T.Vector3());
+    return {rotation,position:new T.Vector3(
+      setup.target[0]-center.x,setup.target[1]-center.y,-bounds.min.z)};
+  }
+  function positionCartridge(fraction) {
+    const carrier=parts.get('insert-carrier');
+    carrier.geometry.computeBoundingBox();
+    carrier.position.set(0,0,-carrier.geometry.boundingBox.min.z*(1-fraction));
+    for (const side of Object.keys(sidePose)) {
+      const part=parts.get('insert-panel-'+side);
+      const pose=flatPose(part,side);
+      part.quaternion.copy(pose.rotation).slerp(identity,fraction);
+      part.position.lerpVectors(pose.position,zero,fraction);
+    }
+    const targetZ=5+45*fraction;
+    const direction=camera.position.clone().sub(orbit.target).normalize();
+    orbit.target.set(0,0,targetZ);
+    camera.position.copy(orbit.target).addScaledVector(
+      direction,(660-350*fraction)*framing(camera.aspect));
+    orbit.update();
+  }
   function showParts() {
     const selected=variants.get(current.id);
-    parts.get('optical-insert').geometry=selected.mesh;
+    for (const side of Object.keys(sidePose)) {
+      parts.get('insert-panel-'+side).geometry=selected.panels[side];
+    }
     const fraction=view==='explode'?Number(spread.value)/100:0;
-    document.querySelector('#spread-bar').hidden=view!=='explode';
+    const cartridge=view==='cartridge';
+    document.querySelector('#spread-bar').hidden=view!=='explode'&&!cartridge;
+    document.querySelector('#spread-label').textContent=cartridge?'Сборка кассеты':'Разнос деталей';
+    document.querySelector('#spread-order').textContent=cartridge?
+      '0% — пять деталей после печати · 100% — собранная кассета':
+      'От стены к комнате · основание, акрил, кассета, рама, LED, крышка и декор.';
     document.querySelector('#amount').value=spread.value+'%';
     for (const [name,part] of parts) {
+      part.position.set(0,0,0);
+      part.quaternion.identity();
       const gold=name.startsWith('gold-');
       const offset=gold?[0,20,326]:offsets[name]??[0,0,0];
-      part.position.set(...offset).multiplyScalar(fraction);
-      part.visible=(cable.checked||!wires.has(name)) &&
+      const insert=name.startsWith('insert-');
+      if (!cartridge) part.position.set(...offset).multiplyScalar(fraction);
+      part.visible=cartridge?insert:(cable.checked||!wires.has(name)) &&
         !(fraction>0&&wires.has(name)&&name!=='cable') &&
         (view!=='route'||(!closedOnly.has(name)&&!gold&&!name.startsWith('acrylic-')));
     }
+    if (cartridge) positionCartridge(Number(spread.value)/100);
     if (view==='wall' && current.centerY!==wall.position.y) {
       const shift=current.centerY-wall.position.y;
       orbit.target.y+=shift;
       camera.position.y+=shift;
       orbit.update();
     }
+    const size=(current.span||880)/880;
+    if (view==='wall') camera.position.sub(orbit.target).multiplyScalar(size/wall.scale.x).add(orbit.target);
+    wall.scale.set(size,size,1);
     wall.position.y=current.centerY;
     wallMaterial.map=selected.textures[Number(cable.checked)];
     wall.visible = view==='wall';
-    scene.background = new T.Color(wall.visible?0x292a25:0xe9e8de);
+    scene.background = new T.Color(wall.visible?0x292a25:cartridge?0xf0eee7:0xe9e8de);
     draw();
   }
   function select(next) {
+    if (view in spreadValues) spreadValues[view]=Number(spread.value);
     view = next;
+    if (view in spreadValues) spread.value=spreadValues[view];
     const [target,offset] = shots[view];
-    if (view==='wall') target[1]=current.centerY;
+    if (view==='wall') {
+      target[1]=current.centerY;
+      offset[2]=1420*(current.span||880)/880;
+    }
     orbit.target.set(...target);
     camera.position.set(...offset).multiplyScalar(framing(camera.aspect)).add(orbit.target);
     orbit.update();
@@ -156,7 +219,10 @@ async function showModel(catalog) {
     }
     showParts();
   }
-  function framing(aspect) { return Math.max(1,(view==='explode'?1.60:1)/aspect); }
+  function framing(aspect) {
+    const width=view==='explode'?1.60:view==='cartridge'?1.35:1;
+    return Math.max(1,width/aspect);
+  }
   function resize() {
     const oldScale=framing(camera.aspect);
     renderer.setSize(stage.clientWidth,stage.clientHeight,false);
@@ -176,7 +242,10 @@ async function showModel(catalog) {
     b.addEventListener('click',() => select(b.dataset.view));
   }
   applyPattern=showParts;
-  spread.addEventListener('input',showParts);
+  spread.addEventListener('input',()=>{
+    if (view in spreadValues) spreadValues[view]=Number(spread.value);
+    showParts();
+  });
   status.hidden = true;
 }
 
